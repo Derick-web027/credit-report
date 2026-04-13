@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信用策略周报汇总 | 2026.4.6-4.12</title>
+<style>
+  :root {
+    --navy: #1F3864; --blue: #2E75B6; --light-blue: #E8F0FE;
+    --green: #0D7C3F; --green-bg: #E6F4EA; --red: #C62828; --red-bg: #FFEAEA;
+    --yellow: #E65100; --yellow-bg: #FFF8E1; --gray: #5F6368; --gray-bg: #F8F9FA;
+    --border: #E0E0E0; --text: #202124; --text-secondary: #5F6368;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #F0F2F5; color: var(--text); line-height: 1.6; }
+
+  /* NAV */
+  .topbar { background: var(--navy); color: #fff; padding: 12px 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .topbar-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; }
+  .topbar h1 { font-size: 18px; font-weight: 600; letter-spacing: 1px; }
+  .topbar .date { font-size: 13px; opacity: .7; }
+  .nav-tabs { display: flex; gap: 4px; background: rgba(255,255,255,.1); border-radius: 8px; padding: 3px; }
+  .nav-tab { padding: 6px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; color: rgba(255,255,255,.7); transition: all .2s; border: none; background: none; }
+  .nav-tab:hover { color: #fff; background: rgba(255,255,255,.1); }
+  .nav-tab.active { color: var(--navy); background: #fff; font-weight: 600; }
+
+  /* LAYOUT */
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card { background: #fff; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card-title { font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card-title .icon { font-size: 20px; }
+
+  /* STRONG CALLS */
+  .call-card { border-left: 4px solid var(--blue); padding: 16px 20px; margin-bottom: 12px; background: var(--light-blue); border-radius: 0 8px 8px 0; }
+  .call-num { display: inline-block; width: 28px; height: 28px; background: var(--blue); color: #fff; border-radius: 50%; text-align: center; line-height: 28px; font-size: 14px; font-weight: 700; margin-right: 10px; }
+  .call-title { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .call-body { font-size: 14px; color: var(--text-secondary); }
+  .call-source { display: inline-block; background: var(--navy); color: #fff; font-size: 11px; padding: 1px 8px; border-radius: 10px; margin-top: 6px; }
+
+  /* DECISION LOGIC */
+  .logic-row { display: grid; grid-template-columns: 120px 200px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); align-items: start; }
+  .logic-row:last-child { border-bottom: none; }
+  .logic-label { font-weight: 700; font-size: 14px; color: var(--navy); }
+  .logic-status { font-size: 13px; color: var(--text-secondary); background: var(--gray-bg); padding: 4px 10px; border-radius: 6px; }
+  .logic-implication { font-size: 13px; }
+
+  /* ACTION TABLE */
+  .action-grid { display: grid; gap: 10px; }
+  .action-item { display: grid; grid-template-columns: 70px 1fr 60px; gap: 12px; padding: 12px 16px; border-radius: 8px; align-items: center; }
+  .action-item.buy { background: var(--green-bg); border-left: 4px solid var(--green); }
+  .action-item.sell { background: var(--red-bg); border-left: 4px solid var(--red); }
+  .action-item.watch { background: var(--yellow-bg); border-left: 4px solid var(--yellow); }
+  .action-item.avoid { background: #F5F5F5; border-left: 4px solid #999; }
+  .action-badge { font-size: 13px; font-weight: 700; text-align: center; padding: 4px 0; border-radius: 4px; }
+  .action-item.buy .action-badge { color: var(--green); }
+  .action-item.sell .action-badge { color: var(--red); }
+  .action-item.watch .action-badge { color: var(--yellow); }
+  .action-item.avoid .action-badge { color: #777; }
+  .action-detail { font-size: 13px; }
+  .action-detail strong { color: var(--text); }
+  .action-detail .reason { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+  .action-src { font-size: 11px; color: var(--text-secondary); text-align: right; }
+
+  /* TABLES */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--navy); color: #fff; padding: 10px 12px; text-align: center; font-weight: 600; font-size: 12px; letter-spacing: .5px; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: center; }
+  tr:nth-child(even) { background: #FAFBFC; }
+  tr:hover { background: var(--light-blue); }
+  td.left { text-align: left; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .tag-pos { background: var(--green-bg); color: var(--green); }
+  .tag-neg { background: var(--red-bg); color: var(--red); }
+  .tag-watch { background: var(--yellow-bg); color: var(--yellow); }
+  .tag-neu { background: var(--gray-bg); color: var(--gray); }
+  .highlight { background: #FFF3CD; font-weight: 600; }
+
+  /* SELL-SIDE CARDS */
+  .ss-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .ss-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; transition: box-shadow .2s; }
+  .ss-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.1); }
+  .ss-name { font-size: 15px; font-weight: 700; color: var(--blue); margin-bottom: 8px; }
+  .ss-view { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+  .ss-view strong { color: var(--text); }
+
+  /* MARKET STATS */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat-box { background: #fff; border-radius: 10px; padding: 16px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .stat-value { font-size: 28px; font-weight: 800; color: var(--navy); }
+  .stat-delta { font-size: 13px; margin-top: 2px; }
+  .stat-delta.down { color: var(--green); }
+  .stat-delta.up { color: var(--red); }
+  .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+  /* OUTLOOK ITEMS */
+  .outlook-item { padding: 10px 16px; margin-bottom: 8px; background: var(--gray-bg); border-radius: 8px; font-size: 14px; display: flex; gap: 10px; align-items: start; }
+  .outlook-item .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex-shrink: 0; margin-top: 7px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .ss-grid { grid-template-columns: 1fr; }
+    .logic-row { grid-template-columns: 1fr; }
+    .nav-tab { padding: 5px 10px; font-size: 12px; }
+  }
+
+  /* PRINT */
+  @media print {
+    .topbar { position: static; }
+    .section { display: block !important; page-break-inside: avoid; }
+    body { background: #fff; }
+  }
+
+  .footer { text-align: center; padding: 24px; color: var(--text-secondary); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <h1>信用策略周报汇总</h1>
+      <div class="date">2026年4月6日 - 4月12日 | 数据来源：华创 / 华西 / 国金 / 广发 / 申万 / 天风</div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showTab('overview')">决策摘要</button>
+      <button class="nav-tab" onclick="showTab('market')">市场全景</button>
+      <button class="nav-tab" onclick="showTab('variety')">品种比价</button>
+      <button class="nav-tab" onclick="showTab('sellside')">卖方对照</button>
+      <button class="nav-tab" onclick="showTab('risk')">风险事件</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ==================== TAB 1: OVERVIEW ==================== -->
+<div id="overview" class="section active">
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#9733;</span> 本周强观点（Strong Calls）</div>
+    <div class="call-card">
+      <div class="call-title"><span class="call-num">1</span>"卖短买长"窗口已开启，节奏上先中后长</div>
+      <div class="call-body">短信用收益率已至近2年最低，3Y内估值>2%的存量仅不足1万亿。多家一致认为4Y品种是当前凸点，可先增配3-5Y，等国开曲线平坦化信号后再向长端延伸。</div>
+      <span class="call-source">天风 / 华创 / 华西 / 广发</span>
+    </div>
+    <div class="call-card">
+      <div class="call-title"><span class="call-num">2</span>二永债是最优票息载体，供给不构成实质威胁</div>
+      <div class="call-body">AAA-二永4-5Y比中票高14-19bp，利差分位数83-91%高位。天风复盘：历史上二永供给集中上量时，多数情况估值和利差平稳或下行。</div>
+      <span class="call-source">华西 / 天风 / 广发</span>
+    </div>
+    <div class="call-card">
+      <div class="call-title"><span class="call-num">3</span>地产债央企修复行情未结束，是稀缺的&alpha;机会</div>
+      <div class="call-body">央国企地产利差距万科展期前仍有~20BP修复空间。中航产融拟提前兑付全部存续债进一步提振信心。在利差普遍低位环境下，这是少有的"利差从高位压缩"的结构性机会。</div>
+      <span class="call-source">华创 / 广发</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#9881;</span> 决策逻辑图</div>
+    <div class="logic-row">
+      <div class="logic-label">资金面</div>
+      <div class="logic-status">DR007=1.32%，低OMO 8BP</div>
+      <div class="logic-implication">短端套息空间压缩 &rarr; 机构拉久期成共识，但中下旬税期临近、资金或收敛</div>
+    </div>
+    <div class="logic-row">
+      <div class="logic-label">供给端</div>
+      <div class="logic-status">二永开闸1100亿，下周农行200亿TLAC</div>
+      <div class="logic-implication">历史复盘：供给集中多数不构成冲击；但发行期限5Y/10Y或导致对应期限利差小幅走扩</div>
+    </div>
+    <div class="logic-row">
+      <div class="logic-label">机构行为</div>
+      <div class="logic-status">基金拉久期，理财+8500亿</div>
+      <div class="logic-implication">"钱多"逻辑强化，中短端调整风险可控；超长信用成交占比逐步提高</div>
+    </div>
+    <div class="logic-row">
+      <div class="logic-label">宏观信号</div>
+      <div class="logic-status">PPI回正未超预期，美伊停火</div>
+      <div class="logic-implication">利空阶段性落地；信贷需求或边际走弱，利好长端</div>
+    </div>
+    <div class="logic-row">
+      <div class="logic-label">信用风险</div>
+      <div class="logic-status">上合控股评级终止，东时转债违约</div>
+      <div class="logic-implication">瘦尾主体评级调整风险上升；胶州区域关注估值波动；可转债信用风险凸显</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#9998;</span> 下周行动清单</div>
+    <div class="action-grid">
+      <div class="action-item buy">
+        <div class="action-badge">买入</div>
+        <div class="action-detail"><strong>二永债 3-5Y（4Y凸点）</strong><div class="reason">票息比中票高9-19bp，利差分位83-91%，持有3M收益0.62% | 当前可建仓</div></div>
+        <div class="action-src">华西/广发/天风</div>
+      </div>
+      <div class="action-item buy">
+        <div class="action-badge">买入</div>
+        <div class="action-detail"><strong>城投AA 2-3Y（发达区域）</strong><div class="reason">持有3M收益0.48-0.53%，明显高于1Y的0.42% | 当前可建仓</div></div>
+        <div class="action-src">华西</div>
+      </div>
+      <div class="action-item buy">
+        <div class="action-badge">买入</div>
+        <div class="action-detail"><strong>地产债 1-2Y AA+央企</strong><div class="reason">距万科展期前仍有~20BP修复空间，稀缺&alpha;机会 | 当前可布局</div></div>
+        <div class="action-src">华创/广发</div>
+      </div>
+      <div class="action-item sell">
+        <div class="action-badge">止盈</div>
+        <div class="action-detail"><strong>二永债中长端（交易盘）</strong><div class="reason">信用利差与超额利差均至年初以来低位 | 逐步兑现</div></div>
+        <div class="action-src">华创</div>
+      </div>
+      <div class="action-item watch">
+        <div class="action-badge">观察</div>
+        <div class="action-detail"><strong>长信用 5Y+</strong><div class="reason">期限利差高位，但需等国开曲线平坦化信号 | 等待触发条件</div></div>
+        <div class="action-src">华创/广发</div>
+      </div>
+      <div class="action-item watch">
+        <div class="action-badge">观察</div>
+        <div class="action-detail"><strong>超长端 30Y</strong><div class="reason">30-10Y利差近三年高位，TL技术突破，但不确定性仍存 | 波段机会待确认</div></div>
+        <div class="action-src">广发</div>
+      </div>
+      <div class="action-item avoid">
+        <div class="action-badge">规避</div>
+        <div class="action-detail"><strong>上合控股及胶州城投</strong><div class="reason">评级终止，偏离42BP，区域传染风险 | 立即</div></div>
+        <div class="action-src">华创</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TAB 2: MARKET ==================== -->
+<div id="market" class="section">
+
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="stat-value">1.32%</div>
+      <div class="stat-delta down">&darr; 低OMO 8BP</div>
+      <div class="stat-label">DR007</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">2,750</div>
+      <div class="stat-delta">亿元</div>
+      <div class="stat-label">普信债发行 (申万)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">1,100</div>
+      <div class="stat-delta" style="color:var(--blue)">重启发行</div>
+      <div class="stat-label">二永债发行 (亿元)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">564</div>
+      <div class="stat-delta">亿元</div>
+      <div class="stat-label">基金净买入普信债 (华西)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#128200;</span> 行情与交易线索</div>
+    <p style="font-size:14px;margin-bottom:12px">资金超预期宽松，信用债表现好于利率债，收益率普遍下行2-6BP（短端二永小幅上行1-2BP除外）。曲线再趋平：1Y国债-2.5bp，30Y-6.7bp（天风）。</p>
+    <p style="font-size:14px"><strong>交易主线：</strong>1) PPI同比回正但未超预期（利空落地）；2) 美伊短期停火（风险偏好）；3) 资金面超预期宽松。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#128176;</span> 一级市场：二永债开闸是最大变量</div>
+    <p style="font-size:14px;margin-bottom:10px">普信债发行/净融资2750/761亿元，环比上升（申万）。产业债发行2820亿（同比+429亿），TKN占比79%&rarr;81%（华西）。</p>
+    <p style="font-size:14px"><strong>二永债时隔4个多月重启：</strong>工行500亿5+5二级资本债（2.00%），中信400亿+招行200亿永续债（中信2.06%）。下周农行200亿TLAC债待发（天风）。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#128101;</span> 机构行为：拉久期成共识</div>
+    <ul style="font-size:14px;padding-left:20px;line-height:2">
+      <li>基金净买入普信债564亿，3-5Y占比升至18%，7-10Y首次转正（华西）</li>
+      <li>4月理财规模增长~8500亿，纯债基金申购热度攀升，"钱多"逻辑强化（华创/华西）</li>
+      <li>超长城投和二级资本债成交占比逐步提高，买入主力期限段向长端延展（天风/国金）</li>
+      <li>天风哑铃型策略（中性久期2.5Y）本周录得0.11%，跑赢子弹型0.08%</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== TAB 3: VARIETY ==================== -->
+<div id="variety" class="section">
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#128202;</span> 品种比价一览</div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>品种</th><th>期限</th><th>收益率(%)</th><th>利差(bp)</th><th>利差分位</th><th>持有3M(%)</th><th>来源</th></tr></thead>
+      <tbody>
+        <tr style="background:#EFF6FF"><td class="left">二级资本债 AAA-</td><td>4Y</td><td class="highlight">~1.93</td><td>22-28</td><td class="highlight">凸点</td><td class="highlight">0.62</td><td>华西/广发</td></tr>
+        <tr style="background:#EFF6FF"><td class="left">二级资本债 AAA-</td><td>5-7Y</td><td>1.97-2.13</td><td>24-33</td><td>有空间</td><td>0.60</td><td>广发/华西</td></tr>
+        <tr><td class="left">中短票 AA+</td><td>4Y</td><td class="highlight">~1.90</td><td>18-22</td><td class="highlight">凸点</td><td>0.55</td><td>华创</td></tr>
+        <tr><td class="left">中短票 AA+</td><td>7Y</td><td>2.10-2.20</td><td>33-35</td><td>8-9%</td><td>-</td><td>华西</td></tr>
+        <tr><td class="left">中短票 AA+</td><td>10Y</td><td>2.20-2.40</td><td>47</td><td>10-11%</td><td>-</td><td>华西</td></tr>
+        <tr style="background:#FFF8EE"><td class="left">城投债 AA</td><td>2-3Y</td><td>1.81-1.87</td><td>22-28</td><td>0%</td><td class="highlight">0.48-0.53</td><td>华西</td></tr>
+        <tr style="background:#FFF8EE"><td class="left">城投债 AA</td><td>7Y</td><td>2.39</td><td>58</td><td>14%</td><td>-</td><td>华西</td></tr>
+        <tr style="background:#FFF0F0"><td class="left">地产债（央企）</td><td>1-2Y</td><td>&ge;3.0%</td><td>距11月-20bp</td><td>-</td><td>-</td><td>华创</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:11px;color:#999;margin-top:8px">注：收益率截至2026/4/10；利差分位自2021/1/4以来；持有3M为曲线不变假设下测算。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#128161;</span> 投资含义</div>
+    <ul style="font-size:14px;padding-left:20px;line-height:2.2">
+      <li><strong>二永债 4Y 凸点明确：</strong>持有收益0.62%>同等级5Y的0.60%，大行二永比同期限普信债高4-13bp（华西）</li>
+      <li><strong>二永交易盘：</strong>中长端利差已至年初低位，可逐步止盈（华创）；5-7Y仍有18bp空间（广发）</li>
+      <li><strong>城投债 AA 2-3Y：</strong>持有3M收益0.48-0.53%，高于1Y的0.42%；发达区域7Y可作票息增强（华西）</li>
+      <li><strong>地产债：</strong>保利发展、中国铁建优先；珠海华发、首开股份可博弈&alpha;（华创）</li>
+      <li><strong>产业债：</strong>公用事业、综合、交运AA+ 7Y骑乘收益较高（华西）；券商次级债2-3Y AA+可挖掘（华创）</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== TAB 4: SELL-SIDE ==================== -->
+<div id="sellside" class="section">
+  <div class="ss-grid">
+    <div class="ss-card">
+      <div class="ss-name">华创固收</div>
+      <div class="ss-view"><strong>中短端胜率高、长端等信号</strong>；地产债央企修复仍有~20BP空间；二永交易盘可止盈、配置盘关注超额利差；上合控股评级终止需警惕</div>
+    </div>
+    <div class="ss-card">
+      <div class="ss-name">华西固收</div>
+      <div class="ss-view"><strong>二永票息性价比凸显</strong>（比中票高9-19bp）；重点3-5Y（4Y凸点）；城投AA 2-3Y持有收益突出；二永供给压力&ne;冲击</div>
+    </div>
+    <div class="ss-card">
+      <div class="ss-name">广发固收</div>
+      <div class="ss-view"><strong>博弈曲线走平</strong>；推荐5-7Y二永债（距止盈仍有18bp）；3Y国企地产债防御波动；超长端期限利差近三年高位、TL技术突破</div>
+    </div>
+    <div class="ss-card">
+      <div class="ss-name">申万固收</div>
+      <div class="ss-view"><strong>供需两旺、利差低位震荡</strong>；重点3Y信用债（品种+资质下沉）；择机关注3-5Y（ETF成份券、二永波段机会）</div>
+    </div>
+    <div class="ss-card">
+      <div class="ss-name">天风固收</div>
+      <div class="ss-view"><strong>"卖短买长"</strong>：短信用已至近2年最低、杠杆+下沉空间已尽，拉久期成共识；二永供给历史上多数不构成冲击；哑铃型跑赢子弹型</div>
+    </div>
+    <div class="ss-card">
+      <div class="ss-name">国金固收</div>
+      <div class="ss-view"><strong>超长信用债持续抢筹</strong>；基金增持7Y+力度增强；预计Q2更多资金流入信用</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TAB 5: RISK ==================== -->
+<div id="risk" class="section">
+  <div class="card">
+    <div class="card-title"><span class="icon">&#9888;</span> 信用风险事件跟踪</div>
+    <table>
+      <thead><tr><th>事件</th><th>属性</th><th>投资含义</th><th>来源</th></tr></thead>
+      <tbody>
+        <tr><td class="left">上合控股评级终止（AAA&rarr;AA+&rarr;终止）</td><td><span class="tag tag-neg">负面</span></td><td class="left">存量184亿、偏离42BP；短期抛压+胶州区域估值波动，建议规避并关注瘦尾主体评级调整风险</td><td>华创</td></tr>
+        <tr><td class="left">中航产融拟提前兑付全部存续债</td><td><span class="tag tag-pos">正面</span></td><td class="left">提振央国企信心，利好地产债修复行情延续</td><td>华创</td></tr>
+        <tr><td class="left">东时转债实质违约</td><td><span class="tag tag-neg">负面</span></td><td class="left">可转债信用风险凸显，关注小盘转债信用暴露</td><td>华创</td></tr>
+        <tr><td class="left">贵合发展评级终止</td><td><span class="tag tag-watch">关注</span></td><td class="left">化债背景下违约概率低，但需跟踪兑付进展</td><td>华创</td></tr>
+        <tr><td class="left">国资委成立境外国资工作局</td><td><span class="tag tag-neu">中性</span></td><td class="left">或进一步规范境外资产布局，有利于防范化解风险</td><td>华创</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">&#128302;</span> 后市展望</div>
+    <div class="outlook-item"><div class="dot"></div><div>Q2核心矛盾可能从"资金宽松"切换到"物价回升与名义增长修复"，做多空间有限，进一步回调也需新催化剂（申万）</div></div>
+    <div class="outlook-item"><div class="dot"></div><div>4月中下旬税期、跨月窗口临近，资金利率或向政策利率回归，短端赔率不足（华创/广发）</div></div>
+    <div class="outlook-item"><div class="dot"></div><div>超长端30-10Y利差近三年高位，TL技术突破下行通道，存在波段机会（广发）</div></div>
+    <div class="outlook-item"><div class="dot"></div><div>保险分红险演示利率下调在即，可能进一步打开配债空间（申万）</div></div>
+    <div class="outlook-item"><div class="dot"></div><div>天风哑铃型策略组合（中性久期2.5Y）本周录得0.11%，跑赢子弹型0.08%，可作参考（天风）</div></div>
+  </div>
+</div>
+
+</div><!-- container -->
+
+<div class="footer">
+  风险提示：货币政策超预期调整；流动性超预期收紧；信用风险事件超预期；美伊谈判变数；赎回压力超预期<br>
+  本报告数据均来自华创、华西、国金、广发、申万、天风固收本周信用策略报告
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
